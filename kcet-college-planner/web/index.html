@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KCET College Planner</title>
+<meta name="claude:search" content="Opens on a dark home page with a glowing hero and feature cards. A KCET engineering college finder built on the 2026 KEA cutoff ranks. Enter a rank, category, Kannada-medium and rural status to see which college and branch seats are safe, likely, borderline or a reach. It has a rank estimator from KCET and board PCM marks, also suggests which of the four post-allotment choices to pick each round, and has a tab ranking all colleges by 2026 general-merit closing ranks. All results are currently free; the ₹99 paywall and login are switched off. Dark violet glass design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#5b6168,#9fb3a7);--line:light-dark(#dde3df,#1f3328);--mist:light-dark(#eafaf2,#0d2017);--green:#00a862;--deep:light-dark(#00804a,#3fd38f);--card:light-dark(#ffffff,#0b1b13);--safe:light-dark(#00804a,#3fd38f);--likely:light-dark(#1d6fd8,#7fb2ff);--border:light-dark(#b26a00,#ffb84d);--reach:light-dark(#c2304a,#ff8095)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--likely);outline-offset:2px}
+.muted{color:var(--mute)}
+.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.typer{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b3a6ff}
+.tdot{width:8px;height:8px;border-radius:50%;background:#5ee0ff;box-shadow:0 0 12px #5ee0ff;animation:pulse 1.4s infinite}
+.caret{width:2px;height:16px;background:#b3a6ff;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}@keyframes pulse{50%{opacity:.35}}
+.why{background:#0b0b0d;padding:8px max(5vw,16px) 0}
+.why .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.wc{position:relative;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,rgba(91,52,245,.14),rgba(255,255,255,.02));border:1px solid rgba(155,140,255,.25)}
+.wc b{display:block;color:#fff;font-size:15px;margin-bottom:4px}.wc span{color:#a9a9b6;font-size:13px;line-height:1.45}
+@media(max-width:900px){.why .in{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.tdot,.caret{animation:none}}
+.nopay .pay-only{display:none!important}
+@media(max-width:700px){.nopay #tabs{grid-template-columns:repeat(4,1fr)!important}}
+.glassbg .more,#res .more{display:block;margin:18px auto 0;padding:12px 26px;border-radius:999px;background:linear-gradient(180deg,rgba(91,52,245,.35),rgba(91,52,245,.15))!important;border:1px solid rgba(155,140,255,.5)!important;color:#fff!important;font-weight:600;cursor:pointer;box-shadow:0 10px 28px rgba(91,52,245,.3)}
+.glassbg .more:hover,#res .more:hover{background:#5b34f5!important}
+</style>
+</head>
+<body>
+
+<style>
+#tabs{display:flex;gap:6px;padding:10px max(5vw,16px) 0;background:#04170d;overflow-x:auto}
+#tabs a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px 10px 0 0;color:#cfe9da;text-decoration:none;font-weight:600}
+#tabs a[aria-current=page]{background:var(--green);color:#04170d}
+[hidden]{display:none!important}
+</style>
+<nav id="tabs" aria-label="Views"><a href="#home" data-v="home"><span class="lg">Home</span><span class="sm">Home</span></a><a href="#rank-predictor" data-v="rank-predictor"><span class="lg">Rank estimator</span><span class="sm">Rank</span></a><a href="#planner" data-v="planner"><span class="lg">College Planner</span><span class="sm">Colleges</span></a><a href="#top-colleges" data-v="top-colleges"><span class="lg">Top colleges</span><span class="sm">Top</span></a><a href="#unlock" data-v="unlock" class="pay-only"><span class="lg">Unlock / log in</span><span class="sm">Unlock</span></a></nav>
+
+<style>
+#top{background:var(--green);color:#04170d}
+#top h1{font-size:clamp(34px,5vw,52px);color:#04170d}
+#top p{max-width:62ch;margin:12px 0 0;font-size:17px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-top:24px;background:#ffffff;color:#0b0b10;border-radius:14px;padding:18px}
+.form label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.form input[type=number],.form input[type=search],.form select{width:100%;min-height:46px;border:1.5px solid #c9d3cd;border-radius:10px;padding:8px 12px;background:#fff;color:#0b0b10}
+.checks{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.checks label{display:flex;gap:10px;align-items:center;font-weight:500;font-size:15px;margin:0;min-height:30px}
+.checks input{width:22px;height:22px;accent-color:#00804a}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;border:1.5px solid #c9d3cd;background:#fff;color:#0b0b10;border-radius:999px;padding:6px 14px;font-size:14px}
+.chip[aria-pressed=true]{background:#04170d;color:#fff;border-color:#04170d}
+.sumrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px;margin-top:20px}
+.sum{border-top:3px solid #04170d;padding-top:8px}
+.sum b{display:block;font:700 clamp(28px,4vw,40px)/1 "Space Grotesk",sans-serif}
+.sum span{font-size:14px}
+</style>
+<header id="top" class="band">
+ <div class="wrap">
+  <h1>KCET College Planner</h1>
+  <p>Enter your rank and category to see which engineering seats you can realistically get and decide what to do after each allotment round. Built on KEA's 2026 provisional allotment cutoffs for general (Rest of Karnataka) seats.</p>
+  <form class="form" id="f" autocomplete="off">
+   <div><label for="rank">KCET engineering rank</label><input id="rank" type="number" min="1" max="400000" inputmode="numeric" value="25000"><div class="small" style="color:#5b6168;margin-top:4px">Example rank, enter yours</div></div>
+   <div><label for="cat">Category</label>
+    <select id="cat">
+     <option value="GM">General merit (GM)</option><option value="1">Category 1</option><option value="2A">Category 2A</option><option value="2B">Category 2B</option><option value="3A">Category 3A</option><option value="3B">Category 3B</option><option value="S1">SC-A</option><option value="S2">SC-B</option><option value="S3">SC-C</option><option value="ST">ST</option>
+    </select></div>
+   <div class="checks"><label><input id="kan" type="checkbox"> Kannada medium</label><label><input id="rur" type="checkbox"> Rural candidate</label></div>
+   <div><label for="q">Search college, city or branch</label><input id="q" type="search" placeholder="e.g. Mysore, RV, data science"></div>
+   <div class="chips" id="fam" role="group" aria-label="Branch groups"></div>
+   <div class="checks" style="grid-column:1/-1;flex-direction:row;flex-wrap:wrap;gap:18px"><label><input id="reach" type="checkbox"> Show reach options too</label><label><input id="gov" type="checkbox"> Only colleges named Government / University</label></div>
+  </form>
+  <div class="sumrow" id="sums"></div>
+ </div>
+</header>
+
+<style>
+#res .grid{display:block;max-width:900px}
+@media(max-width:900px){#res .grid{grid-template-columns:minmax(0,1fr)}}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.row h3{font-size:17px}
+.row .meta{font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;border:1.5px solid currentColor;margin-right:6px}
+.t-safe{color:var(--safe)}.t-likely{color:var(--likely)}.t-border{color:var(--border)}.t-reach{color:var(--reach)}
+.add{min-height:44px;min-width:76px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:600}
+.add[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.more{margin-top:14px;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--mist);color:var(--ink)}
+.panel{position:sticky;top:12px;background:var(--mist);border-radius:14px;padding:18px}
+@media(max-width:900px){.panel{position:static}}
+.opts{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
+.opt{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card);border-radius:10px;padding:8px 10px;border:1px solid var(--line)}
+.opt .n{font:700 18px "Space Grotesk",sans-serif;text-align:center}
+.opt .t{font-size:14px;line-height:1.3}
+.opt .btns{display:flex;gap:4px}
+.ib{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;line-height:1}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:12px;background:var(--line)}
+.bar i{display:block;height:100%}
+.pbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pb{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:600}
+.pb.main{background:var(--ink);color:var(--bg)}
+.warn{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);color:var(--ink)}
+.lockwrap{position:relative;margin-top:10px}
+.lockwrap .ghost{filter:blur(5px);opacity:.6;pointer-events:none;user-select:none;display:flex;flex-direction:column;gap:10px}
+.lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px}
+.lockcard{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:20px;max-width:440px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.lockcard h3{font-size:22px}
+.lockcard .price{font:700 40px/1 "Space Grotesk",sans-serif;color:var(--deep);margin:10px 0 4px}
+.paybtn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:var(--green);color:#04170d;font-weight:700;text-decoration:none;margin-top:14px;border:0;width:100%}
+.paybtn[aria-disabled=true]{opacity:.55;pointer-events:none}
+.coderow{display:flex;gap:8px;margin-top:12px}
+.coderow input{flex:1;min-height:46px;border-radius:10px;border:1.5px solid var(--line);padding:8px 12px;background:var(--bg);color:var(--ink);text-transform:uppercase}
+.coderow button{min-height:46px;padding:0 14px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:600}
+#copybox{width:100%;min-height:120px;margin-top:10px;font:13px/1.4 ui-monospace,monospace;display:none;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+</style>
+<main id="res" class="band">
+ <div class="wrap grid">
+  <section aria-labelledby="h-res">
+   <h2 id="h-res">Seats you can aim for</h2>
+   <p class="muted" id="resnote" style="margin:8px 0 0">Best colleges first. The cutoff shown is the highest closing rank among all the quotas you qualify for.</p>
+   <div class="list" id="list"></div>
+   <button class="more" id="more" type="button">Load 50 more</button>
+  </section>
+ </div>
+</main>
+
+<style>
+#round{background:var(--mist)}
+#round .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;margin-top:20px}
+@media(max-width:800px){#round .g{grid-template-columns:minmax(0,1fr)}}
+.q{display:flex;flex-direction:column;gap:16px}
+.q label.h{font-weight:600;display:block;margin-bottom:6px}
+.q select{width:100%;min-height:46px;border-radius:10px;border:1.5px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.seg input{accent-color:var(--deep)}
+.verdict{background:var(--card);border-radius:14px;padding:20px;border:1px solid var(--line)}
+.verdict .big{font:700 clamp(30px,4vw,44px)/1.05 "Space Grotesk",sans-serif;color:var(--deep)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:22px}
+.choice{border-top:3px solid var(--line);padding-top:8px;font-size:14px}
+.choice.on{border-color:var(--deep)}
+.choice b{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px}
+</style>
+<section id="round" class="band" aria-labelledby="h-round">
+ <div class="wrap">
+  <h2 id="h-round">After each allotment: which choice to pick</h2>
+  <p class="muted" style="max-width:68ch;margin:8px 0 0">Answer three quick questions after each KEA allotment round.</p>
+  <div class="g">
+   <form class="q" id="gf" autocomplete="off">
+    <div><span class="h" style="font-weight:600;display:block;margin-bottom:6px">Is a better seat still possible for your rank?</span>
+     <div class="seg" role="radiogroup" aria-label="Better seat possible">
+      <label><input type="radio" name="better" id="b-yes" value="yes" checked> Yes, some better seats show Likely or Borderline above</label>
+      <label><input type="radio" name="better" id="b-no" value="no"> No, I got my top choice or better ones are out of reach</label>
+     </div></div>
+    <div><span class="h" style="font-weight:600;display:block;margin-bottom:6px">Are you happy with this seat?</span>
+     <div class="seg" role="radiogroup" aria-label="Happy with seat">
+      <label><input type="radio" name="happy" id="h-yes" value="yes"> Yes, I'll take it</label>
+      <label><input type="radio" name="happy" id="h-part" value="part" checked> It's OK, but I want better</label>
+      <label><input type="radio" name="happy" id="h-no" value="no"> No, I don't want it</label>
+     </div></div>
+    <div class="seg"><label><input type="checkbox" id="gelse"> I've already confirmed a seat elsewhere (COMEDK, NEET, management, another state)</label></div>
+   </form>
+   <div class="verdict" id="verdict" aria-live="polite"></div>
+  </div>
+  <div class="choices" id="choices"></div>
+  <p class="small muted" style="margin-top:14px">Choice rules, fee payment and deadlines follow how KEA has run recent counselling rounds. Check them against this year's KEA information bulletin before you act.</p>
+ </div>
+</section>
+
+<style>
+#call{background:#04170d;color:#e8f3ec}
+#call .g{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:700px){#call .g{grid-template-columns:minmax(0,1fr)}}
+#call h2{color:#fff}
+.price{font:700 clamp(36px,5vw,52px)/1 "Space Grotesk",sans-serif;color:var(--green)}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:12px;background:var(--green);color:#04170d;font-weight:700;text-decoration:none;border:0}
+.cta[aria-disabled=true]{opacity:.6;pointer-events:none}
+</style>
+<section id="call" class="band pay-only" aria-labelledby="h-call">
+ <div class="wrap g">
+  <div>
+   <h2 id="h-call">Talk your list through with a counsellor</h2>
+   <p style="max-width:60ch;margin:10px 0 0">A 20-minute call before option entry or after an allotment. The counsellor goes through your rank and quotas, helps you order your options, and walks you through the next round's choice.</p>
+  </div>
+  <div><div class="price">₹499</div><p class="small" style="margin:6px 0 14px;color:#9fb3a7">Per call, booked separately from the ₹99 unlock.</p><a class="cta" id="book" href="#call" aria-disabled="true">Booking opens soon</a></div>
+ </div>
+</section>
+
+<style>
+#rank-view .head{background:var(--green);color:#04170d}
+#rank-view h1{font-size:clamp(34px,5vw,52px);color:#04170d}
+#rank-view .head p{max-width:64ch;margin:12px 0 0;font-size:17px}
+.rctl{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.rctl > div{flex:1 1 220px}
+.rctl label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.rctl select,.rctl input{width:100%;min-height:46px;border:1.5px solid #c9d3cd;border-radius:10px;padding:8px 12px;background:#fff;color:#0b0b10}
+.rtab{width:100%;border-collapse:collapse;margin-top:8px}
+.rtab th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--ink)}
+.rtab td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.rtab td.r{font:700 20px "Space Grotesk",sans-serif;width:48px}
+.rtab .cn{font-weight:600}
+.rtab .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rtab tr.top3 td.r{color:var(--deep)}
+.rtab td.lockcell{padding:0;border:0}.lockcell .lockwrap{min-height:420px}.lockcell .ghost{display:table}
+@media(max-width:600px){.stack td.lockcell{padding:0!important}.stack td.lockcell::before{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<style>
+#rp-view .head{background:var(--ch,#141416);color:#d6d6d8}
+#rp-view h1{font-size:clamp(34px,5vw,52px);color:#fff}
+.rpg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;margin-top:24px}
+@media(max-width:820px){.rpg{grid-template-columns:minmax(0,1fr)}}
+.rpc{background:#fff;color:#141416;border-radius:16px;padding:22px;border:1px solid #2a2a30;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.gauge{display:block;width:100%;max-width:340px;margin:0 auto}
+.gnum{font:600 64px/1 Fraunces,Georgia,serif;text-align:center;margin-top:-70px}
+.glab{text-align:center;color:#6b6b73;font-size:15px;margin-top:6px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
+.stepper button{width:46px;height:46px;border-radius:50%;border:1px solid #dcdce0;background:#f4f4f6;color:#141416;font-size:22px;line-height:1}
+.stepper input{width:110px;min-height:46px;text-align:center;font:600 22px Inter,sans-serif;border:1px solid #dcdce0;border-radius:12px;color:#141416;background:#fff}
+#kslider{width:100%;margin-top:16px;accent-color:#2f6bff;height:28px}
+.pcm{margin-top:22px;background:#f4f4f6;border-radius:14px;padding:16px}
+.pcm h3{font-size:18px;color:#141416}
+.seg2{display:inline-flex;background:#fff;border:1px solid #dcdce0;border-radius:999px;padding:3px;margin-top:10px}
+.seg2 button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#141416;font-size:14px}
+.seg2 button[aria-pressed=true]{background:#141416;color:#fff}
+.lab{font-size:13px;font-weight:600;letter-spacing:.02em;color:#6b6b73}
+.agg{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:16px;border-bottom:1px solid #e4e4e7}
+.agg b{font:600 34px Fraunces,Georgia,serif}
+.rank{font:600 clamp(36px,5vw,52px)/1.05 Fraunces,Georgia,serif;color:#141416;margin-top:8px}
+.pill{display:inline-block;background:#2f6bff;color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;margin-right:8px}
+.rpnote{font-size:14px;color:#55555c;margin:14px 0 0}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:999px;background:#2f6bff;color:#fff;font-weight:700;text-decoration:none;border:0;margin-top:18px}
+.warnx{margin-top:14px;font-size:14px;padding:10px 12px;border-radius:10px;border:1.5px solid #c2304a;color:#7a1426}
+</style>
+<style>
+#home-view{background:#0b0b0d;color:#e8e8ec;overflow:hidden}
+.hero{position:relative;padding:clamp(40px,7vw,96px) max(5vw,16px) clamp(40px,6vw,80px)}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:120%;background:radial-gradient(40% 50% at 78% 30%,rgba(91,52,245,.5),transparent 70%),radial-gradient(35% 45% at 15% 85%,rgba(0,200,255,.22),transparent 70%);filter:blur(10px);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translate3d(-3%,4%,0) scale(1.05)}}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(70% 70% at 50% 40%,#000,transparent);pointer-events:none}
+.hgrid{position:relative;z-index:1;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);border-radius:999px;padding:6px 14px;font-size:13px;color:#c9d6ff}
+.badge i{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 10px #3ddc97}
+.hero h1{font-size:clamp(40px,6vw,72px);line-height:1.02;color:#fff;margin:18px 0 0}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#9b8cff,#5ee0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{font-size:clamp(17px,1.6vw,19px);color:#b4b4bd;max-width:54ch;margin:18px 0 0}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn1,.btn2{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none}
+.btn1{background:#5b34f5;color:#fff;box-shadow:0 10px 30px rgba(91,52,245,.5)}
+.btn2{border:1px solid rgba(255,255,255,.22);color:#fff;background:rgba(255,255,255,.04)}
+.trust{display:flex;flex-wrap:wrap;gap:18px;margin-top:26px;font-size:14px;color:#8f8f99}
+.trust b{color:#fff;font-weight:600}
+.glass{position:relative;border-radius:22px;padding:20px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.5);backdrop-filter:blur(14px)}
+.glass .k{font-size:12px;color:#9aa0b4;letter-spacing:.02em}
+.glass .big{font:600 clamp(30px,4vw,40px)/1.05 Fraunces,Georgia,serif;color:#fff;margin-top:4px}
+.scan{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:14px 0 16px;overflow:hidden}
+.scan i{display:block;height:100%;width:72%;background:linear-gradient(90deg,#5b34f5,#5ee0ff);border-radius:3px}
+.mini{display:flex;flex-direction:column;gap:8px}
+.mini div{display:flex;justify-content:space-between;gap:10px;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;font-size:14px;color:#e6e6ea}
+.mini span{font-size:12px;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.s1{background:rgba(61,220,151,.15);color:#6ff0b4}.s2{background:rgba(127,168,255,.18);color:#a9c2ff}.s3{background:rgba(255,184,77,.15);color:#ffc977}
+.feat{background:#0b0b0d;padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.feat .in{max-width:1240px;margin:0 auto}
+.feat h2{color:#fff;font-size:clamp(28px,3.6vw,40px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:24px}
+.fc{display:block;text-decoration:none;color:#d6d6dc;border-radius:18px;padding:20px;background:#141418;border:1px solid #24242b;transition:border-color .2s,transform .2s}
+.fc:hover{border-color:#5b34f5;transform:translateY(-2px)}
+.fc .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(91,52,245,.18);color:#b3a6ff;font:700 18px Inter,sans-serif}
+.fc h3{color:#fff;font-size:21px;margin-top:14px}
+.fc p{font-size:15px;color:#a0a0aa;margin:8px 0 0}
+.fc .go2{display:inline-block;margin-top:14px;color:#b3a6ff;font-weight:600;font-size:14px}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:24px;counter-reset:st}
+.steps3 div{border-top:2px solid #5b34f5;padding-top:12px;color:#a0a0aa;font-size:15px}
+.steps3 b{display:block;color:#fff;font-size:18px;margin-bottom:4px}
+.price2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:24px;max-width:820px}
+.pc{border-radius:18px;padding:22px;background:#141418;border:1px solid #24242b;color:#a0a0aa}
+.pc.pro{border-color:#2f6bff;background:linear-gradient(180deg,rgba(47,107,255,.14),#141418)}
+.pc h3{color:#fff;font-size:20px}
+.pc .amt{font:600 40px/1 Fraunces,Georgia,serif;color:#fff;margin:10px 0}
+.pc ul{margin:10px 0 0;padding-left:18px;font-size:15px}
+.pc li{margin-bottom:6px}
+.faq details{border-bottom:1px solid #24242b;padding:14px 0;color:#a0a0aa}
+.faq summary{cursor:pointer;color:#fff;font-weight:600;font-size:16px;min-height:28px}
+.faq p{margin:8px 0 0;font-size:15px}
+</style>
+<div id="home-view" hidden>
+ <section class="hero">
+  <div class="hgrid">
+   <div>
+    <span class="badge"><i></i>Smart Match Engine · KEA 2026 data</span>
+    <h1>Know your rank.<br><em>Find your college.</em></h1>
+    <div class="typer"><span class="tdot"></span><span id="typer">Scanning 1,668 college-branch cutoffs…</span><span class="caret"></span></div>
+    <p class="lead">Turn your KCET marks into an expected rank, then see every engineering seat you can realistically get across 242 Karnataka colleges, matched to your category and quota.</p>
+    <div class="ctas"><a class="btn1" href="#rank-predictor">Estimate my rank</a><a class="btn2" href="#planner">Find my colleges</a></div>
+    <div class="trust"><span><b>242</b> colleges</span><span><b>1,668</b> college-branch options</span><span><b>10</b> categories + K and R quotas</span></div>
+   </div>
+   <div class="glass" aria-hidden="true">
+    <div class="k">Expected rank for 120 marks + 250/300 PCM (GM)</div>
+    <div class="big">14,500 – 22,500</div>
+    <div class="scan"><i></i></div>
+    <div class="k" style="margin-bottom:8px">Smart Match · seats for your rank</div>
+    <div class="mini">
+     <div>ISE · CMR Institute of Technology<span class="s3">Borderline</span></div>
+     <div>ECE · Dr. Ambedkar Institute of Technology<span class="s2">Likely</span></div>
+     <div>CSE · MVJ College of Engineering<span class="s1">Safe</span></div>
+    </div>
+    <div class="k" style="margin-top:12px">Example result</div>
+   </div>
+  </div>
+ </section>
+ <section class="why"><div class="in">
+   <div class="wc"><b>Smart matching</b><span>Checks all 37 category and quota columns against your rank in milliseconds</span></div>
+   <div class="wc"><b>Data-driven, not guesswork</b><span>Every result comes from KEA's real 2026 allotment cutoffs</span></div>
+   <div class="wc"><b>Instant</b><span>Marks to rank to colleges in under a minute, on any phone</span></div>
+   <div class="wc"><b>All-in-one</b><span>Rank, colleges, rankings and round guidance in one place</span></div>
+ </div></section>
+ <section class="feat">
+  <div class="in">
+   <h2>Everything for KCET counselling, in one place</h2>
+   <div class="cards">
+    <a class="fc" href="#rank-predictor"><div class="ic">1</div><h3>Rank estimator</h3><p>Enter KCET and board PCM marks. See your aggregate and expected rank range instantly.</p><span class="go2">Estimate rank →</span></a>
+    <a class="fc" href="#planner"><div class="ic">2</div><h3>College Planner</h3><p>Every college and branch you qualify for, labelled Safe, Likely, Borderline or Reach for your exact quota.</p><span class="go2">Find colleges →</span></a>
+    <a class="fc" href="#top-colleges"><div class="ic">3</div><h3>Top colleges</h3><p>All 242 colleges ranked by real 2026 closing ranks, by best branch, CSE, ECE or Mechanical.</p><span class="go2">See the list →</span></a>
+    <a class="fc" href="#planner"><div class="ic">4</div><h3>Round guidance</h3><p>Got a seat? Know whether to pick Choice 1, 2, 3 or 4 before the deadline.</p><span class="go2">Get guidance →</span></a>
+   </div>
+   <h2 style="margin-top:clamp(40px,6vw,72px)">How it works</h2>
+   <div class="steps3">
+    <div><b>Enter your marks</b>KCET marks out of 180 and board PCM marks.</div>
+    <div><b>Get your rank range</b>Your aggregate is worked out the KEA way: half KCET, half board.</div>
+    <div><b>See your colleges</b>Filter by branch, city and quota, best colleges first.</div>
+   </div>
+   <h2 style="margin-top:clamp(40px,6vw,72px)">Questions</h2>
+   <div class="faq" style="max-width:820px;margin-top:10px">
+    <details><summary>Where does the data come from?</summary><p>KEA's UGCET-2026 provisional allotment cut-off ranks for engineering (Rest of Karnataka seats), covering 242 colleges.</p></details>
+    <details><summary>Is the rank exact?</summary><p>No. The rank is an estimate shown as a range, because ranks at the same marks change every year. The college cutoffs are KEA's actual 2026 numbers.</p></details>
+    <details class="pay-only"><summary>How do I get my login after paying?</summary><p>Pay ₹99 by UPI, enter your transaction ID and tap Get my user ID. We check the payment and send your login ID and password.</p></details>
+    <details><summary>Does it cover my category?</summary><p>Yes: GM, Category 1, 2A, 2B, 3A, 3B, SC and ST, with Kannada-medium and rural quotas.</p></details>
+   </div>
+  </div>
+ </section>
+</div>
+
+<div id="rp-view" hidden>
+ <header class="band head">
+  <div class="wrap">
+   <h1>Estimate your KCET rank</h1>
+   <p style="max-width:64ch;margin:12px 0 0;font-size:17px;color:#b9b9c0">Set your KCET marks out of 180 and your board PCM marks. KEA ranks you on half of each.</p>
+   <div class="rpg">
+    <div class="rpc">
+     <svg class="gauge" viewBox="0 0 300 170" aria-hidden="true"><path d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="#ececf0" stroke-width="22" stroke-linecap="round"/><path id="garc" d="M30 150 A120 120 0 0 1 270 150" fill="none" stroke="#2f6bff" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg>
+     <div class="gnum" id="gnum">120</div>
+     <div class="glab">KCET marks out of 180</div>
+     <input id="kslider" type="range" min="0" max="180" step="1" value="120" aria-label="KCET marks out of 180">
+     <div class="stepper"><button type="button" id="kminus" aria-label="One mark less">−</button><input id="kmarks" type="number" min="0" max="180" inputmode="numeric" value="120" aria-label="KCET marks"><button type="button" id="kplus" aria-label="One mark more">+</button></div>
+     <div class="pcm">
+      <h3>Your board PCM marks</h3>
+      <div class="seg2" role="group" aria-label="PCM format"><button type="button" id="m300" aria-pressed="true">Out of 300</button><button type="button" id="mpct" aria-pressed="false">Percentage</button></div>
+      <div class="stepper"><button type="button" id="pminus" aria-label="Less">−</button><input id="pcm" type="number" min="0" max="300" inputmode="decimal" value="250" aria-label="Board PCM marks"><span id="pcmunit" style="color:#6b6b73">/ 300</span><button type="button" id="pplus" aria-label="More">+</button></div>
+      <p class="small" style="color:#6b6b73;margin:10px 0 0;text-align:center">Physics, Chemistry and Mathematics together, in 2nd PUC or Class 12.</p>
+     </div>
+    </div>
+    <div class="rpc" aria-live="polite">
+     <div class="agg"><div><div class="lab">Your aggregate</div><div class="small" id="aggf" style="color:#6b6b73;margin-top:4px"></div></div><b id="agg"></b></div>
+     <div class="lab" style="margin-top:18px">Expected engineering rank</div>
+     <div class="rank" id="rrange"></div>
+     <div style="margin-top:10px"><span class="pill" id="rtop"></span><span id="rmid"></span></div>
+     <div id="rwarn"></div>
+     <p class="rpnote">This is an estimate from published 2024 to 2026 marks-vs-rank analyses, not an official KEA table. Ranks at the same aggregate shift every year with paper difficulty and board results, so treat it as a range.</p>
+     <a class="go" id="rgo" href="#planner">See colleges for this rank</a>
+    </div>
+   </div>
+  </div>
+ </header>
+</div>
+
+<div id="rank-view" hidden>
+ <header class="band head">
+  <div class="wrap">
+   <h1>Top KCET engineering colleges, 2026</h1>
+   <p>Every college ranked by how early its seats filled in KEA's 2026 provisional allotment: the lower the general-merit (GM) closing rank, the higher the demand. This is a demand ranking from cutoffs, not an official or NIRF ranking.</p>
+   <div class="rctl">
+    <div><label for="rbasis">Rank colleges by</label><select id="rbasis"><option value="best">Best branch (lowest GM cutoff)</option><option value="cse">Computer Science and Engineering</option><option value="ece">Electronics and Communication</option><option value="mech">Mechanical Engineering</option></select></div>
+    <div><label for="rq">Search college or city</label><input id="rq" type="search" placeholder="e.g. Mysore, Belgaum, PES"></div>
+    <div><label for="rtype">College type</label><select id="rtype"><option value="">All colleges</option><option value="gov">Government / university</option><option value="other">Private and others</option></select></div>
+   </div>
+  </div>
+ </header>
+ <section class="band glassbg" aria-labelledby="h-rank">
+  <div class="wrap">
+   <h2 id="h-rank" style="font-size:24px">Ranking</h2>
+   <p class="small muted" id="rnote" style="margin:6px 0 0"></p>
+   <div class="scroll"><table class="rtab stack" id="rtable"><thead><tr><th>Rank</th><th>College</th><th>Best branch (GM cutoff)</th><th>CSE</th><th>ECE</th><th>Mechanical</th></tr></thead><tbody></tbody></table></div>
+   <button class="more" id="rmore" type="button" hidden>Load 50 more</button>
+  </div>
+ </section>
+</div>
+
+<style>
+#unlock-view .head{background:var(--green);color:#04170d}
+#unlock-view h1{font-size:clamp(34px,5vw,52px);color:#04170d}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;margin-top:24px}
+.step{background:#fff;color:#0b0b10;border-radius:14px;padding:20px}
+.step h2{font-size:24px;color:#0b0b10}
+.step .no{font:700 15px "Space Grotesk",sans-serif;color:#00804a}
+.step label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+.step input{width:100%;min-height:46px;border:1.5px solid #c9d3cd;border-radius:10px;padding:8px 12px;background:#fff;color:#0b0b10}
+.step .paybtn{margin-top:16px}
+.step .sub{min-height:50px;width:100%;margin-top:16px;border-radius:12px;border:0;background:#04170d;color:#fff;font-weight:700}
+.step ol{margin:12px 0 0;padding-left:20px;font-size:15px}
+.upi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:12px}
+#qr img,#qr canvas{display:block;width:140px;height:140px;background:#fff;padding:6px;border-radius:8px;border:1px solid #c9d3cd}
+.cp{margin-top:8px;min-height:40px;padding:0 12px;border-radius:8px;border:1.5px solid #0b0b10;background:#fff;color:#0b0b10;font-weight:600}
+.acct{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+</style>
+<div id="unlock-view" hidden>
+ <header class="band head">
+  <div class="wrap">
+   <h1>Unlock the full planner for ₹99</h1>
+   <p style="max-width:62ch;margin:12px 0 0;font-size:17px">Every seat you qualify for and the complete college ranking, for the whole counselling season.</p>
+   <div class="step acct" id="acct-in" hidden style="margin-top:24px"><div><div class="no">Unlocked</div><div>Logged in as <b id="acct-email"></b></div></div><button class="pb" id="logout" type="button" style="border-color:#0b0b10;color:#0b0b10">Log out</button></div>
+   <div class="steps" id="acct-out">
+    <div class="step">
+     <h2>1. Pay ₹99 by UPI</h2>
+     <div id="upi-on" hidden>
+      <div class="upi"><div id="qr" aria-label="UPI QR code for ₹99"></div><div><div class="small" style="color:#5b6168">Scan with any UPI app, or pay to</div><b id="upi-id" style="font-size:18px;word-break:break-all"></b><button class="cp" id="upi-copy" type="button">Copy UPI ID</button></div></div>
+      <a class="paybtn" id="upi-link" href="#unlock">Pay ₹99 with UPI app</a>
+      <label for="utr">After paying, enter your UPI transaction ID (UTR)</label><input id="utr" type="text" inputmode="numeric" placeholder="12-digit UTR number">
+      <a class="sub" id="wa-send" href="#unlock" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Get my user ID</a>
+      <div class="small" id="umsg" role="status" style="margin-top:8px;color:#c2304a"></div>
+      <p class="small" style="margin:10px 0 0;color:#5b6168">We check the payment and reply with your login ID and password.</p>
+     </div>
+     <p id="upi-off" style="margin:8px 0 0">UPI payment opens soon.</p>
+    </div>
+    <form class="step" id="lform" autocomplete="on">
+     <h2>2. Log in</h2>
+     <label for="luser">Login ID</label><input id="luser" type="text" autocomplete="username" placeholder="KCET0123" style="text-transform:uppercase">
+     <label for="lcode">Password</label><input id="lcode" type="password" autocomplete="current-password" style="text-transform:uppercase">
+     <button class="sub" type="submit">Log in</button>
+     <div class="small" id="lmsg" role="status" style="margin-top:8px;color:#c2304a"></div>
+    </form>
+   </div>
+  </div>
+ </header>
+</div>
+
+<style>
+#notes{border-top:1px solid var(--line)}
+#notes ul{margin:10px 0 0;padding-left:20px;max-width:80ch}
+#notes li{margin-bottom:6px;font-size:15px}
+</style>
+<footer id="notes" class="band">
+ <div class="wrap">
+  <h2 style="font-size:22px">How the estimates work, and their limits</h2>
+  <ul>
+   <li>Data: KEA's UGCET-2026 provisional allotment cut-off ranks for engineering, Rest of Karnataka seat type (generated 14 July 2026): <span id="nrows"></span>. One round from one year only, so treat bands as guidance, not a guarantee.</li>
+   <li>Bands compare your rank with the best closing rank you qualify for: safe at 85% of the cutoff or better, likely up to the cutoff, borderline up to 15% past it (these often open in later rounds), reach up to 35% past it.</li>
+   <li>Quotas: everyone competes for GM; Kannada-medium adds the K quota and rural adds the R quota, both in GM and your own category. SC-C counts both of KEA's SC-C sub-quotas (80% and 20%); check which applies to you. Hyderabad-Karnataka, special-category, NRI and management seats are not included.</li>
+   <li>Fees, placements and seat counts are not part of this data yet.</li>
+  </ul>
+ </div>
+</footer>
+
+<style>
+/* premium theme: charcoal and white */
+:root{--ch:#141416;--ch2:#1c1c20;--acc:#2f6bff;--acc2:#1f55e0;--green:var(--acc);--bg:light-dark(#f6f6f7,#0c0c0e);--card:light-dark(#ffffff,#16161a);--mist:light-dark(#efeff1,#16161a);--line:light-dark(#e4e4e7,#26262c);--deep:light-dark(#141416,#ffffff);--likely:light-dark(#2f6bff,#7fa4ff)}
+h1,h2,h3,.sum b,.price,.verdict .big,.rtab td.r,.lockcard .price{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+#tabs{background:var(--ch);border-bottom:1px solid #2a2a30}
+#tabs a{color:#a9a9b2}
+#tabs a[aria-current=page]{background:#fff;color:var(--ch)}
+#top,#rank-view .head,#unlock-view .head{background:var(--ch);color:#d6d6d8}
+#top h1,#rank-view h1,#unlock-view h1{color:#fff}
+#top p,#rank-view .head p,#unlock-view .head p{color:#b9b9c0}
+.form,.step{background:#fff;border:1px solid #2a2a30;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.form label,.step label{color:#3a3a40}
+.form input[type=number],.form input[type=search],.form select,.step input,.rctl select,.rctl input{border-color:#dcdce0}
+.chip[aria-pressed=true]{background:var(--ch);border-color:var(--ch);color:#fff}
+.checks input{accent-color:var(--acc)}
+.sum{border-top:1px solid #3a3a42}
+.sum b{color:#fff}
+.sum span{color:#a9a9b2}
+.row{border-color:var(--line)}
+.row:hover{border-color:var(--acc)}
+.more,.pb{border-radius:999px}
+.paybtn,.cta{background:var(--acc);color:#fff;border-radius:999px}
+.paybtn:hover,.cta:hover{background:var(--acc2)}
+.step .sub{background:var(--ch);color:#fff;border-radius:999px}
+.step .no{color:var(--acc)}
+.cp{border-color:var(--ch)}
+.lockcard{border:1px solid var(--ch);box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.lockcard .price{color:var(--deep)}
+#round{background:var(--mist)}
+.verdict{border-color:var(--line)}
+.verdict .big{color:var(--acc)}
+.choice.on{border-color:var(--acc)}
+#call{background:var(--ch)}
+#call .price{color:#fff}
+.rtab th{border-bottom-color:var(--deep)}
+.rtab tr.top3 td.r{color:var(--acc)}
+:focus-visible{outline-color:var(--acc)}
+</style>
+<style>
+/* mobile */
+#tabs .sm{display:none}
+@media(max-width:700px){
+ #tabs{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px;border-bottom:1px solid #2a2a30;overflow:visible}
+ #tabs a{justify-content:center;min-height:44px;border-radius:10px;padding:0 2px;font-size:13px}
+ #tabs a[aria-current=page]{box-shadow:none}
+ #tabs .lg{display:none}#tabs .sm{display:inline}
+ .band{padding-block:22px}
+ h1,#top h1,#rank-view h1,#unlock-view h1,#rp-view h1{font-size:30px}
+ #top p,#rank-view .head p,#unlock-view .head p,#rp-view .head p{font-size:15px}
+ .form{padding:14px;gap:12px}
+ .checks[style]{gap:6px!important;flex-direction:column!important}
+ .sumrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .sum b{font-size:26px}.sum span{font-size:13px}
+ .row{padding:12px}
+ .row h3{font-size:16px}
+ .rpc{padding:16px}
+ .gnum{font-size:52px;margin-top:-60px}
+ .stepper{gap:8px}
+ .stepper input{width:96px}
+ #kslider{height:36px}
+ .agg b{font-size:28px}
+ .go,.paybtn,.cta{width:100%}
+ .upi{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+ .verdict .big{font-size:30px}
+ .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rctl > div{flex-basis:100%}
+ .rtab.stack tr{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:2px 8px;padding:14px 0;border-bottom:1px solid var(--line)}
+ .rtab.stack td{padding:0!important;border:0}
+ .rtab.stack td::before{float:none!important;display:block;width:auto!important;margin:0!important;font-size:12px}
+ .rtab.stack td.r{grid-row:1/3;font-size:24px}
+ .rtab.stack td.r::before,.rtab.stack td[data-l="College"]::before,.rtab.stack td[data-l="Best branch"]::before{display:none}
+ .rtab.stack td[data-l="College"]{grid-column:2/5}
+ .rtab.stack td[data-l="College"] .cn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .rtab.stack td[data-l="Best branch"]{grid-column:2/5;font-size:14px;color:var(--mute);margin-bottom:6px}
+ .rtab.stack td[data-l="College"] br{display:none}
+ .rtab.stack td[data-l="College"] .small{display:block}
+ .rtab.stack td.num{grid-row:auto}
+ .rtab.stack td[data-l="CSE"]{grid-column:2}
+ .rtab.stack td.lockcell{grid-column:1/-1}
+}
+</style>
+<style>
+/* global dark AI theme (matches home) */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b0d;--ink:#e8e8ec;--mute:#9a9aa6;--line:#24242b;--card:#141418;--mist:#0f0f13;--acc:#5b34f5;--acc2:#4a26e0;--deep:#b3a6ff;--green:#5b34f5;--safe:#5fe3a1;--likely:#8fb0ff;--border:#ffc56b;--reach:#ff8aa0}
+body{background:#0b0b0d;color:#e8e8ec}
+h1,h2,h3{color:#fff}
+#tabs{background:rgba(11,11,13,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1f1f26}
+#tabs a{color:#9a9aa6}
+#tabs a[aria-current=page]{background:#5b34f5;color:#fff;box-shadow:0 6px 20px rgba(91,52,245,.45)}
+#top,#rank-view .head,#unlock-view .head,#rp-view .head{position:relative;overflow:hidden;background:#0b0b0d;color:#c9c9d2}
+#top::before,#rank-view .head::before,#unlock-view .head::before,#rp-view .head::before{content:"";position:absolute;inset:-30% -10% auto;height:130%;background:radial-gradient(40% 50% at 85% 20%,rgba(91,52,245,.42),transparent 70%),radial-gradient(35% 45% at 10% 90%,rgba(0,200,255,.16),transparent 70%);pointer-events:none}
+#top::after,#rank-view .head::after,#unlock-view .head::after,#rp-view .head::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(70% 70% at 50% 30%,#000,transparent);pointer-events:none}
+#top > .wrap,#rank-view .head > .wrap,#unlock-view .head > .wrap,#rp-view .head > .wrap{position:relative;z-index:1}
+#top h1,#rank-view h1,#unlock-view h1,#rp-view h1{color:#fff}
+#top p,#rank-view .head p,#unlock-view .head p,#rp-view .head p{color:#b4b4bd!important}
+.form,.step,.rpc,.lockcard,.verdict{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.13)!important;color:#e8e8ec!important;box-shadow:0 30px 70px rgba(0,0,0,.45)!important;backdrop-filter:blur(14px)}
+.form label,.step label,.rctl label,.lab{color:#b4b4bd!important}
+.step h2,.rpc h3,.pcm h3,.lockcard h3{color:#fff!important}
+input,select,textarea{background:#0f0f13!important;color:#fff!important;border:1px solid #2c2c36!important}
+input::placeholder{color:#6c6c78}
+.form .small,.step p,.rpc .small,.rpnote,.glab,#aggf,.small.muted,.muted{color:#9a9aa6!important}
+.chip{background:#141418;border:1px solid #2c2c36;color:#d0d0d8}
+.chip[aria-pressed=true]{background:#5b34f5;border-color:#5b34f5;color:#fff}
+.checks input,.seg input{accent-color:#5b34f5}
+.sum{border-top:1px solid #2c2c36}.sum b{color:#fff}.sum span{color:#9a9aa6}
+.row{background:#141418;border:1px solid #24242b}
+.row:hover{border-color:#5b34f5}
+.row h3{color:#fff}.row .meta{color:#9a9aa6}
+.more,.pb{background:#141418;border:1px solid #2c2c36;color:#e8e8ec}
+.paybtn,.cta,.go,.btn1{background:#5b34f5!important;color:#fff!important;box-shadow:0 10px 30px rgba(91,52,245,.45)}
+.paybtn:hover,.cta:hover,.go:hover{background:#4a26e0!important}
+.step .sub{background:#fff!important;color:#0b0b0d!important}
+.cp{background:#141418;color:#fff;border:1px solid #2c2c36}
+#upi-id{color:#fff}
+#round{background:#0f0f13}
+.seg label{background:#141418;border-color:#2c2c36;color:#e8e8ec}
+.verdict .big{color:#b3a6ff}
+.choice{border-top-color:#2c2c36;color:#b4b4bd}.choice b{color:#fff}.choice.on{border-top-color:#5b34f5}
+#call{background:#0b0b0d;border-top:1px solid #1f1f26}
+#call .price{color:#fff}
+#notes{background:#0b0b0d;border-top:1px solid #1f1f26;color:#b4b4bd}
+.rtab th{color:#9a9aa6;border-bottom-color:#5b34f5}
+.rtab td{border-bottom-color:#24242b;color:#d0d0d8}
+.rtab .cn{color:#fff}
+.rtab tr.top3 td.r{color:#b3a6ff}
+.pcm{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.stepper button{background:#141418;border-color:#2c2c36;color:#fff}
+.seg2{background:#0f0f13;border-color:#2c2c36}.seg2 button{color:#d0d0d8}.seg2 button[aria-pressed=true]{background:#5b34f5;color:#fff}
+.gnum{color:#fff}
+#garc{stroke:#5b34f5}
+.gauge path:first-child{stroke:#24242b}
+#kslider{accent-color:#5b34f5}
+.agg{border-bottom-color:#2c2c36}.agg b,.rank{color:#fff}
+.pill{background:#5b34f5}
+.warn,.warnx{background:rgba(255,138,160,.08);color:#ffb3c1;border-color:#ff8aa0}
+#qr img,#qr canvas{border-color:#2c2c36}
+:focus-visible{outline-color:#9b8cff}
+</style>
+<style>
+/* glassy ranking */
+.glassbg{position:relative;overflow:hidden;background:#0b0b0d!important}
+.glassbg::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(45% 35% at 90% 5%,rgba(91,52,245,.28),transparent 70%),radial-gradient(40% 30% at 0% 45%,rgba(0,200,255,.10),transparent 70%),radial-gradient(45% 35% at 100% 85%,rgba(91,52,245,.18),transparent 70%)}
+.glassbg > .wrap{position:relative;z-index:1}
+.glassbg .scroll{margin-top:16px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:6px 14px}
+.glassbg .rtab tbody tr:not(:has(.lockcell)):hover td{background:rgba(91,52,245,.10)}
+.glassbg .rtab td.r{font-family:Fraunces,Georgia,serif;font-weight:700;color:#b3a6ff}
+.glassbg .rtab tr.top3 td.r{background:linear-gradient(90deg,#b3a6ff,#5ee0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:600px){
+ .glassbg .scroll{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+ .glassbg .rtab.stack tr:not(:has(.lockcell)){margin:0 0 12px;padding:16px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.12)!important;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.025));box-shadow:0 14px 34px rgba(0,0,0,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ .glassbg .rtab.stack tr.top3{border-color:rgba(155,140,255,.45)!important;background:linear-gradient(180deg,rgba(91,52,245,.20),rgba(255,255,255,.03))}
+ .glassbg .rtab.stack tbody tr:hover td{background:none}
+ .glassbg .rtab.stack td.num{font-weight:600;color:#fff}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const CONFIG = {
+  BOOKING_URL: "",   // paste a Cal.com / Calendly / Razorpay link here to switch the call button on
+  UPI_ID: "testraju@oksbi", // your UPI ID, e.g. yourname@okhdfcbank
+  UPI_NAME: "KCET Option Planner", // name shown in the UPI app
+  WHATSAPP: "918088363127", // your WhatsApp number with country code, digits only, e.g. 919876543210
+  PAYMENTS: false, // set to true to turn the ₹99 paywall, Unlock tab and counsellor booking back on
+  FREE_SEATS: 10, FREE_COLLEGES: 15
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FAMS = ["Computer / IT / AI","Electronics","Electrical","Mechanical","Civil","Robotics","Aero / Marine","Bio / Chem / Other","Design / Plan"];
+const BANDS = [["safe","Safe",.85],["likely","Likely",1],["border","Borderline",1.15],["reach","Reach",1.35]];
+const store = { get(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+let account = store.get("kop-account", null), unlocked = !CONFIG.PAYMENTS || !!account, HASHES = null;
+if (!CONFIG.PAYMENTS) document.documentElement.classList.add("nopay");
+const lockHTML = (hidden, what) => `<div class="lock"><div class="lockcard"><h3>${hidden.toLocaleString("en-IN")} more ${what} are locked</h3><p class="small muted" style="margin:6px 0 0">Unlock the full list for every rank, category and branch, plus the full college ranking.</p><div class="price">₹99</div><div class="small muted">One-time, for the whole 2027 counselling season</div><a class="paybtn" href="#unlock">Unlock for ₹99</a><a class="pb" href="#unlock" style="display:flex;align-items:center;justify-content:center;margin-top:10px;text-decoration:none">Already paid? Log in</a></div></div>`;
+const normCode = c => c.toUpperCase().replace(/[^A-Z0-9]/g, "");
+const okEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+async function sha(t){ return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join(""); }
+async function login(){
+  const uid = $("luser").value.trim().toUpperCase(), code = normCode($("lcode").value), msg = $("lmsg");
+  if (!/^KCET\d{4}$/.test(uid)){ msg.textContent = "Your login ID looks like KCET0123."; return; }
+  if (code.length !== 8){ msg.textContent = "Your password has 8 letters and numbers."; return; }
+  msg.textContent = "Checking…";
+  try {
+    if (!HASHES) HASHES = new Set(window.INLINE_USERS || await (await fetch("users.json", { cache: "no-store" })).json());
+    if (!HASHES.has(await sha(uid + "|" + code))){ msg.textContent = "Login ID or password is wrong."; return; }
+    account = { email: uid, at: new Date().toLocaleDateString("en-IN") };
+    store.set("kop-account", account); unlocked = true; msg.textContent = "";
+    drawAcct(); drawList(); drawRank(); location.hash = "#planner";
+  } catch (e) { msg.textContent = "Couldn't check the code right now. Refresh and try again."; }
+}
+function drawUPI(){
+  if (!CONFIG.UPI_ID) return;
+  const upi = `upi://pay?pa=${encodeURIComponent(CONFIG.UPI_ID)}&pn=${encodeURIComponent(CONFIG.UPI_NAME)}&am=99.00&cu=INR&tn=${encodeURIComponent("KCET planner unlock")}`;
+  $("upi-on").hidden = false; $("upi-off").hidden = true;
+  $("upi-id").textContent = CONFIG.UPI_ID; $("upi-link").href = upi;
+  if (window.QRCode && !$("qr").firstChild) new QRCode($("qr"), { text: upi, width: 280, height: 280, correctLevel: QRCode.CorrectLevel.M });
+}
+$("upi-copy").addEventListener("click", async () => { try { await navigator.clipboard.writeText(CONFIG.UPI_ID); $("upi-copy").textContent = "Copied"; } catch (e) { $("upi-copy").textContent = CONFIG.UPI_ID; } });
+$("wa-send").addEventListener("click", e => {
+  const utr = $("utr").value.replace(/\D/g, ""), m = $("umsg");
+  if (utr.length !== 12){ e.preventDefault(); m.textContent = "Enter the 12-digit UTR from your UPI app's payment details."; return; }
+  if (!CONFIG.WHATSAPP){ e.preventDefault(); m.textContent = "WhatsApp contact opens soon."; return; }
+  m.textContent = "";
+  $("wa-send").href = `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(`Hi, I paid ₹99 for the KCET Option Planner. UPI transaction ID (UTR): ${utr}. Please send my login.`)}`;
+  $("wa-send").target = "_blank";
+});
+function drawAcct(){
+  $("acct-in").hidden = !account; $("acct-out").hidden = !!account;
+  if (account) $("acct-email").textContent = account.email;
+  drawUPI();
+}
+$("lform").addEventListener("submit", e => { e.preventDefault(); login(); });
+$("logout").addEventListener("click", () => { account = null; unlocked = !CONFIG.PAYMENTS; store.set("kop-account", null); drawAcct(); drawList(); drawRank(); });
+$("gf").addEventListener("input", drawGuide);
+let DATA = [], shown = 50, fams = new Set(store.get("kop-fams", ["Computer / IT / AI"]));
+
+const key = r => r.c + "|" + r.b;
+function codes(){
+  const c = $("cat").value, k = $("kan").checked, r = $("rur").checked, out = ["GM"];
+  if (k) out.push("GMK"); if (r) out.push("GMR");
+  const base = c === "GM" ? [] : c === "S3" ? ["S3","S4"] : [c];
+  for (const b of base){ out.push(b + "G"); if (k) out.push(b + "K"); if (r) out.push(b + "R"); }
+  return out;
+}
+function judge(r, cs, rank){
+  let best = 0, via = "";
+  for (const c of cs){ const v = r.v[c]; if (v && v > best){ best = v; via = c; } }
+  if (!best) return null;
+  const x = rank / best, band = BANDS.find(b => x <= b[2]);
+  return band ? { cut: best, via, x, band: band[0], label: band[1] } : null;
+}
+function rows(){
+  const rank = +$("rank").value || 0, cs = codes(), q = $("q").value.trim().toLowerCase(), reach = $("reach").checked, gov = $("gov").checked;
+  if (!rank) return [];
+  const out = [];
+  for (const r of DATA){
+    if (fams.size && !fams.has(r.f)) continue;
+    if (gov && !/government|govt|university|univesity/i.test(r.n)) continue;
+    if (q && !(r.n + " " + r.a + " " + r.b + " " + r.c).toLowerCase().includes(q)) continue;
+    const j = judge(r, cs, rank); if (!j) continue;
+    if (j.band === "reach" && !reach) continue;
+    out.push({ ...r, j });
+  }
+  return out.sort((a, b) => a.j.cut - b.j.cut);
+}
+const byKey = k => DATA.find(r => key(r) === k);
+function tag(j){ return `<span class="tag t-${j.band}">${j.label}</span>`; }
+
+function drawSums(list){
+  const n = b => list.filter(r => r.j.band === b).length;
+  $("sums").innerHTML = BANDS.filter(b => b[0] !== "reach" || $("reach").checked).map(b => `<div class="sum"><b>${n(b[0])}</b><span>${b[1]} seats</span></div>`).join("");
+}
+function drawList(){
+  const list = rows(); drawSums(list);
+  const card = r => `<div class="row"><div><h3>${esc(r.b)}</h3><div class="meta">${esc(r.c)} · ${esc(r.n)}</div><div class="meta" style="margin-top:4px">${tag(r.j)}Cutoff ${Math.round(r.j.cut).toLocaleString("en-IN")} via ${esc(r.j.via)}</div></div></div>`;
+  const free = unlocked ? shown : CONFIG.FREE_SEATS;
+  $("list").innerHTML = !list.length ? `<p class="muted">No seats match. Try another branch group, clear the search, or turn on reach options.</p>`
+    : list.slice(0, free).map(card).join("") + (!unlocked && list.length > free ? `<div class="lockwrap"><div class="ghost" aria-hidden="true" inert>${list.slice(free, free + 4).map(card).join("")}</div>${lockHTML(list.length - free, "seats")}</div>` : "");
+  $("more").hidden = !unlocked || list.length <= shown;
+  $("more").textContent = `Load ${Math.min(50, list.length - shown)} more · ${(list.length - shown).toLocaleString("en-IN")} left`;
+  $("resnote").textContent = list.length ? `${list.length} seats match, best colleges first. The cutoff shown is the highest closing rank among the quotas you qualify for.` : "";
+}
+
+const CH = [["1","Choice 1","Accept the seat, pay the fee and report to the college. You leave counselling."],["2","Choice 2","Keep this seat (pay the fee) and stay in the next round for a higher option. If a higher one is allotted, this seat is released."],["3","Choice 3","Give up this seat, pay nothing, and stay in the next round. If nothing higher comes, you may end with no seat."],["4","Choice 4","Give up the seat and leave KEA counselling, for example because you joined elsewhere."]];
+function drawGuide(){
+  const better = (document.querySelector('input[name=better]:checked') || {}).value === "yes", happy = (document.querySelector('input[name=happy]:checked') || {}).value, other = $("gelse").checked;
+  let pick, why;
+  if (other){ pick = "4"; why = "You have a confirmed seat elsewhere, so leave KEA counselling and free this seat for someone else."; }
+  else if (happy === "yes"){ pick = "1"; why = "You're happy with the seat, so lock it in and report."; }
+  else if (better){ pick = "2"; why = "A better seat is still within reach, so an upgrade next round is possible. Keep this seat as insurance while you try." + (happy === "no" ? " Choice 3 would also keep you in the race, but you would lose this seat with no guarantee of another." : ""); }
+  else if (happy === "no"){ pick = "3"; why = "Nothing better looks within reach, and you don't want this seat. Choice 3 keeps you in the next round, but you could end with no seat at all. Think hard before choosing it."; }
+  else { pick = "1"; why = "Better seats look out of reach for your rank, so waiting is unlikely to give you more. Accepting is the safer call."; }
+  $("verdict").innerHTML = `<div class="small muted">Suggested</div><div class="big">Choice ${pick}</div><p style="margin:10px 0 0">${esc(why)}</p>`;
+  $("choices").innerHTML = CH.map(c => `<div class="choice${c[0] === pick ? " on" : ""}"><b>${c[1]}</b>${c[2]}</div>`).join("");
+}
+
+$("fam").innerHTML = `<button type="button" class="chip" data-f="" aria-pressed="${fams.size === 0}">All branches</button>` + FAMS.map(f => `<button type="button" class="chip" data-f="${esc(f)}" aria-pressed="${fams.has(f)}">${esc(f)}</button>`).join("");
+$("fam").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  const f = b.dataset.f;
+  if (!f) fams.clear(); else fams.has(f) ? fams.delete(f) : fams.add(f);
+  for (const c of $("fam").children) c.setAttribute("aria-pressed", c.dataset.f ? fams.has(c.dataset.f) : fams.size === 0);
+  store.set("kop-fams", [...fams]); shown = 50; drawList();
+});
+$("f").addEventListener("submit", e => e.preventDefault());
+$("f").addEventListener("input", () => { shown = 50; drawList(); });
+$("more").addEventListener("click", () => { shown += 50; drawList(); });
+if (CONFIG.BOOKING_URL){ const b = $("book"); b.href = CONFIG.BOOKING_URL; b.textContent = "Book a call"; b.removeAttribute("aria-disabled"); }
+addEventListener("claude:export", e => e.detail.setRows("#list", rows().slice(0, unlocked ? Infinity : CONFIG.FREE_SEATS).map(r => ({ College: r.c + " " + r.n, Branch: r.b, Band: r.j.label, "Best cutoff": Math.round(r.j.cut), Quota: r.j.via }))));
+
+const RX = { cse: /^(b\.? ?tech (\(hons\) )?in )?computer science and engineering$/i, ece: /^(b\.? ?tech (\(hons\) )?in )?electronics (and|&) communication eng(g|ineering)$/i, mech: /^(b\.? ?tech in )?mechanical engineering$/i };
+const GOV = /government|govt|university|univesity|constituent/i;
+const fmt = n => n ? Math.round(n).toLocaleString("en-IN") : "–";
+function rankRows(){
+  const by = {};
+  for (const r of DATA){
+    const g = r.v.GM; if (!g) continue;
+    const c = by[r.c] || (by[r.c] = { c: r.c, n: r.n, best: 0, bb: "", cse: 0, ece: 0, mech: 0 });
+    if (!c.best || g < c.best){ c.best = g; c.bb = r.b; }
+    for (const k in RX) if (RX[k].test(r.b) && (!c[k] || g < c[k])) c[k] = g;
+  }
+  return Object.values(by);
+}
+let rshown = 50;
+function drawRank(){
+  const basis = $("rbasis").value, q = $("rq").value.trim().toLowerCase(), t = $("rtype").value;
+  const all = rankRows().filter(c => c[basis]).sort((a, b) => a[basis] - b[basis]);
+  all.forEach((c, i) => c.pos = i + 1);
+  const list = all.filter(c => (!q || (c.n + " " + c.c).toLowerCase().includes(q)) && (!t || (t === "gov") === GOV.test(c.n)));
+  const lab = { best: "best branch", cse: "CSE", ece: "ECE", mech: "Mechanical" }[basis];
+  $("rnote").textContent = `${all.length} colleges ranked by ${lab} GM closing rank${list.length !== all.length ? `, ${list.length} shown` : ""}. Rank stays fixed when you search or filter.`;
+  const tr = c => `<tr class="${c.pos <= 3 ? "top3" : ""}"><td class="r" data-l="Rank">${c.pos}</td><td data-l="College"><span class="cn">${esc(c.n)}</span><br><span class="small muted">${esc(c.c)}</span></td><td data-l="Best branch">${esc(c.bb)}<br><span class="num">${fmt(c.best)}</span></td><td class="num" data-l="CSE">${fmt(c.cse)}</td><td class="num" data-l="ECE">${fmt(c.ece)}</td><td class="num" data-l="Mechanical">${fmt(c.mech)}</td></tr>`;
+  const free = unlocked ? Math.min(rshown, list.length) : CONFIG.FREE_COLLEGES;
+  $("rmore").hidden = !unlocked || list.length <= rshown;
+  $("rmore").textContent = `Load ${Math.min(50, list.length - rshown)} more · ${(list.length - rshown).toLocaleString("en-IN")} left`;
+  $("rtable").tBodies[0].innerHTML = (list.slice(0, free).map(tr).join("") + (!unlocked && list.length > free ? `<tr><td colspan="6" class="lockcell"><div class="lockwrap"><table class="rtab ghost" aria-hidden="true" inert><tbody>${list.slice(free, free + 5).map(tr).join("")}</tbody></table>${lockHTML(list.length - free, "colleges")}</div></td></tr>` : "")) || `<tr><td colspan="6" class="muted">No colleges match.</td></tr>`;
+}
+for (const id of ["rbasis", "rq", "rtype"]) $(id).addEventListener("input", () => { rshown = 50; drawRank(); });
+$("rmore").addEventListener("click", () => { rshown += 50; drawRank(); });
+// ---- rank predictor: estimated aggregate % -> GM rank curve (edit when real data is available)
+const CURVE = [[100,1],[98,10],[95,150],[90,1000],[85,3500],[80,8000],[75,18000],[70,30000],[65,43000],[60,58000],[55,75000],[50,95000],[45,120000],[40,145000],[35,170000],[30,195000],[0,230000]];
+let pctMode = false;
+function estRank(a){
+  for (let i = 1; i < CURVE.length; i++){
+    const [a1, r1] = CURVE[i - 1], [a2, r2] = CURVE[i];
+    if (a >= a2){ const t = (a1 - a) / (a1 - a2); return Math.exp(Math.log(r1) + t * (Math.log(r2) - Math.log(r1))); }
+  }
+  return CURVE[CURVE.length - 1][1];
+}
+const round2 = n => n < 1000 ? Math.max(1, Math.round(n / 10) * 10) : Math.round(n / 500) * 500;
+function drawRP(){
+  const k = Math.min(180, Math.max(0, +$("kmarks").value || 0)), raw = +$("pcm").value || 0;
+  const bp = Math.min(100, Math.max(0, pctMode ? raw : raw / 3)), kp = k / 1.8, a = (kp + bp) / 2;
+  $("gnum").textContent = k; $("kslider").value = k;
+  $("garc").setAttribute("stroke-dasharray", `${k / 1.8} 100`);
+  $("agg").textContent = a.toFixed(2);
+  $("aggf").textContent = `(${kp.toFixed(2)}% in KCET + ${bp.toFixed(2)}% in board PCM) ÷ 2`;
+  const r = estRank(a), lo = round2(r * 0.8), hi = round2(r * 1.25), f = n => n.toLocaleString("en-IN");
+  $("rrange").textContent = `${f(lo)} – ${f(hi)}`;
+  const tiers = [1000, 5000, 10000, 25000, 50000, 100000];
+  const t = tiers.find(x => hi <= x);
+  $("rtop").textContent = t ? `Top ${f(t)}` : "Above 1,00,000"; $("rtop").hidden = false;
+  $("rmid").textContent = `Most likely around ${f(round2(r))}`;
+  $("rwarn").innerHTML = bp < 45 ? `<div class="warnx">Engineering needs at least 45% in board PCM (40% for reserved categories) to be eligible.</div>` : "";
+  $("rgo").dataset.rank = Math.round(r);
+}
+const clampK = v => Math.min(180, Math.max(0, v));
+$("kslider").addEventListener("input", () => { $("kmarks").value = $("kslider").value; drawRP(); });
+$("kmarks").addEventListener("input", drawRP);
+$("kminus").addEventListener("click", () => { $("kmarks").value = clampK(+$("kmarks").value - 1); drawRP(); });
+$("kplus").addEventListener("click", () => { $("kmarks").value = clampK(+$("kmarks").value + 1); drawRP(); });
+$("pcm").addEventListener("input", drawRP);
+const pstep = d => { const max = pctMode ? 100 : 300; $("pcm").value = Math.min(max, Math.max(0, (+$("pcm").value || 0) + d)); drawRP(); };
+$("pminus").addEventListener("click", () => pstep(-1));
+$("pplus").addEventListener("click", () => pstep(1));
+function setMode(pct){
+  if (pct === pctMode) return;
+  const v = +$("pcm").value || 0;
+  $("pcm").value = pct ? (v / 3).toFixed(2) : Math.round(v * 3);
+  pctMode = pct; $("pcm").max = pct ? 100 : 300; $("pcmunit").textContent = pct ? "%" : "/ 300";
+  $("m300").setAttribute("aria-pressed", !pct); $("mpct").setAttribute("aria-pressed", pct); drawRP();
+}
+$("m300").addEventListener("click", () => setMode(false));
+$("mpct").addEventListener("click", () => setMode(true));
+$("rgo").addEventListener("click", () => { $("rank").value = $("rgo").dataset.rank; shown = 50; if (DATA.length) drawList(); });
+drawRP();
+function route(){
+  if (!CONFIG.PAYMENTS && location.hash === "#unlock") { history.replaceState(null, "", "#home"); }
+  const v = ["#top-colleges", "#unlock", "#rank-predictor", "#planner"].includes(location.hash) ? location.hash.slice(1) : "home";
+  for (const id of ["top", "res", "round", "call"]) $(id).hidden = v !== "planner";
+  $("rank-view").hidden = v !== "top-colleges";
+  $("unlock-view").hidden = v !== "unlock";
+  $("rp-view").hidden = v !== "rank-predictor";
+  $("home-view").hidden = v !== "home";
+  $("notes").hidden = v === "home";
+  for (const a of $("tabs").children) a.toggleAttribute("aria-current", a.dataset.v === v), a.dataset.v === v && a.setAttribute("aria-current", "page");
+}
+addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
+route(); drawAcct(); drawGuide();
+
+$("list").innerHTML = `<p class="muted">Loading 2026 cutoffs…</p>`;
+(window.INLINE_CUTOFFS ? Promise.resolve(window.INLINE_CUTOFFS) : fetch("cutoffs-2026.json").then(r => r.json())).then(d => {
+  DATA = d; $("nrows").textContent = `${d.length.toLocaleString("en-IN")} college-branch rows from ${new Set(d.map(r => r.c)).size} colleges`;
+  drawList(); drawRank();
+}).catch(() => { $("list").innerHTML = `<p class="muted">The cutoff data didn't load. Refresh the page to try again.</p>`; });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+<script>
+(function(){const L=["Scanning 1,668 college-branch cutoffs…","Matching 37 category and quota columns…","Ranking 242 colleges by demand…","Sorting seats: Safe, Likely, Borderline…"];
+let i=0,j=0,del=false;const el=document.getElementById("typer");if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+(function t(){const w=L[i];el.textContent=w.slice(0,j);if(!del&&j<w.length){j++;setTimeout(t,38)}else if(!del){del=true;setTimeout(t,1600)}else if(j>0){j--;setTimeout(t,14)}else{del=false;i=(i+1)%L.length;setTimeout(t,250)}})();})();
+</script>
+</body>
+</html>
