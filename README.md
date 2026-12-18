@@ -11,20 +11,20 @@ A static KCET counselling tool built on KEA's 2026 provisional allotment cutoffs
 
 | Path | What |
 |---|---|
-| `web/` | The website: `index.html` + data JSON. Host on Netlify, Vercel, GitHub Pages or Cloudflare Pages. |
+| `index.html`, `cutoffs-2026.json`, `users.json` | The website, served at orbithub.in by GitHub Pages. |
 | `KCET College Planner.html` | Single-file version with the data built in. Double-click to open. |
 | `android/` | Android Studio project (WebView app). Open it and use Build > Build APK(s). |
 
 ## Run the website locally
 
 ```
-cd web
+cd orbithub
 jwebserver -p 8000        # or: npx serve -l 8000   or: python -m http.server 8000
 ```
 
 ## Settings
 
-At the top of the script in `web/index.html` (`CONFIG`):
+At the top of the script in `index.html` (`CONFIG`):
 
 - `PAYMENTS: false` - set to `true` to turn on the Rs 99 paywall, Unlock tab and counsellor section
 - `UPI_ID`, `UPI_NAME`, `WHATSAPP`, `FREE_SEATS`, `FREE_COLLEGES`
